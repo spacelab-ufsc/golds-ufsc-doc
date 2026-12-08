@@ -1,0 +1,135 @@
+%General Mission Analysis Tool(GMAT) Script
+%Created: 2026-12-07 14:52:18
+
+
+%----------------------------------------
+%---------- Spacecraft
+%----------------------------------------
+
+Create Spacecraft GOLDSUFSC;
+GOLDSUFSC.DateFormat = UTCGregorian;
+GOLDSUFSC.Epoch = '13 Mar 2027 12:00:00.000';
+GOLDSUFSC.CoordinateSystem = EarthMJ2000Eq;
+GOLDSUFSC.DisplayStateType = Keplerian;
+GOLDSUFSC.SMA = 6928.137;
+GOLDSUFSC.ECC = 0.0009999999999999031;
+GOLDSUFSC.INC = 97.593;
+GOLDSUFSC.RAAN = 193.396;
+GOLDSUFSC.AOP = 360;
+GOLDSUFSC.TA = 180;
+GOLDSUFSC.DryMass = 2.2;
+GOLDSUFSC.Cd = 2.2;
+GOLDSUFSC.Cr = 1.8;
+GOLDSUFSC.DragArea = 0.01;
+GOLDSUFSC.SRPArea = 0.02;
+GOLDSUFSC.SPADDragScaleFactor = 1;
+GOLDSUFSC.SPADSRPScaleFactor = 1;
+GOLDSUFSC.AtmosDensityScaleFactor = 1;
+GOLDSUFSC.ExtendedMassPropertiesModel = 'None';
+GOLDSUFSC.NAIFId = -10000001;
+GOLDSUFSC.NAIFIdReferenceFrame = -9000001;
+GOLDSUFSC.OrbitColor = Red;
+GOLDSUFSC.TargetColor = Teal;
+GOLDSUFSC.OrbitErrorCovariance = [ 1e+70 0 0 0 0 0 ; 0 1e+70 0 0 0 0 ; 0 0 1e+70 0 0 0 ; 0 0 0 1e+70 0 0 ; 0 0 0 0 1e+70 0 ; 0 0 0 0 0 1e+70 ];
+GOLDSUFSC.CdSigma = 1e+70;
+GOLDSUFSC.CrSigma = 1e+70;
+GOLDSUFSC.Id = 'SatId';
+GOLDSUFSC.Attitude = CoordinateSystemFixed;
+GOLDSUFSC.SPADSRPInterpolationMethod = Bilinear;
+GOLDSUFSC.SPADSRPScaleFactorSigma = 1e+70;
+GOLDSUFSC.SPADDragInterpolationMethod = Bilinear;
+GOLDSUFSC.SPADDragScaleFactorSigma = 1e+70;
+GOLDSUFSC.AtmosDensityScaleFactorSigma = 1e+70;
+GOLDSUFSC.ModelFile = 'aura.3ds';
+GOLDSUFSC.ModelOffsetX = 0;
+GOLDSUFSC.ModelOffsetY = 0;
+GOLDSUFSC.ModelOffsetZ = 0;
+GOLDSUFSC.ModelRotationX = 0;
+GOLDSUFSC.ModelRotationY = 0;
+GOLDSUFSC.ModelRotationZ = 0;
+GOLDSUFSC.ModelScale = 1;
+GOLDSUFSC.AttitudeDisplayStateType = 'Quaternion';
+GOLDSUFSC.AttitudeRateDisplayStateType = 'AngularVelocity';
+GOLDSUFSC.AttitudeCoordinateSystem = EarthMJ2000Eq;
+GOLDSUFSC.EulerAngleSequence = '321';
+
+%----------------------------------------
+%---------- ForceModels
+%----------------------------------------
+
+Create ForceModel DefaultProp_ForceModel;
+DefaultProp_ForceModel.CentralBody = Earth;
+DefaultProp_ForceModel.PrimaryBodies = {Earth};
+DefaultProp_ForceModel.SRP = Off;
+DefaultProp_ForceModel.RelativisticCorrection = Off;
+DefaultProp_ForceModel.ErrorControl = RSSStep;
+DefaultProp_ForceModel.GravityField.Earth.Degree = 4;
+DefaultProp_ForceModel.GravityField.Earth.Order = 4;
+DefaultProp_ForceModel.GravityField.Earth.StmLimit = 100;
+DefaultProp_ForceModel.GravityField.Earth.PotentialFile = 'EGM96.cof';
+DefaultProp_ForceModel.GravityField.Earth.TideModel = 'None';
+DefaultProp_ForceModel.Drag.AtmosphereModel = NRLMSISE00;
+DefaultProp_ForceModel.Drag.HistoricWeatherSource = 'ConstantFluxAndGeoMag';
+%DefaultProp_ForceModel.Drag.PredictedWeatherSource = 'ConstantFluxAndGeoMag';
+DefaultProp_ForceModel.Drag.PredictedWeatherSource = 'SchattenFile';
+DefaultProp_ForceModel.Drag.CSSISpaceWeatherFile = 'SpaceWeather-All-v1.2.txt';
+DefaultProp_ForceModel.Drag.SchattenFile = 'SchattenPredict.txt';
+DefaultProp_ForceModel.Drag.F107 = 150;
+DefaultProp_ForceModel.Drag.F107A = 150;
+DefaultProp_ForceModel.Drag.MagneticIndex = 3;
+DefaultProp_ForceModel.Drag.SchattenErrorModel = 'Nominal';
+DefaultProp_ForceModel.Drag.SchattenTimingModel = 'NominalCycle';
+DefaultProp_ForceModel.Drag.DragModel = 'Spherical';
+
+%----------------------------------------
+%---------- Propagators
+%----------------------------------------
+
+Create Propagator DefaultProp;
+DefaultProp.FM = DefaultProp_ForceModel;
+DefaultProp.Type = RungeKutta89;
+DefaultProp.InitialStepSize = 600;
+DefaultProp.Accuracy = 1e-8;
+DefaultProp.MinStep = 0.001;
+DefaultProp.MaxStep = 2700;
+DefaultProp.MaxStepAttempts = 50;
+DefaultProp.StopIfAccuracyIsViolated = true;
+
+%----------------------------------------
+%---------- Subscribers
+%----------------------------------------
+
+Create ReportFile DailyReport;
+DailyReport.Filename = '/home/gabriel/golds-ufsc-decay.txt';
+DailyReport.Precision = 12;
+DailyReport.WriteHeaders = true;
+DailyReport.LeftJustify = On;
+DailyReport.ZeroFill = Off;
+DailyReport.FixedWidth = true;
+DailyReport.ColumnWidth = 23;
+DailyReport.WriteReport = true;
+DailyReport.AppendToExistingFile = false;
+
+Create Variable Day InitialEpoch FinalAltitude;
+
+%----------------------------------------
+%---------- Mission Sequence
+%----------------------------------------
+
+BeginMissionSequence;
+
+GMAT InitialEpoch = GOLDSUFSC.A1ModJulian;
+GMAT Day = 0;
+GMAT FinalAltitude = 200.001;
+
+Report DailyReport Day GOLDSUFSC.Earth.Altitude;
+
+While GOLDSUFSC.Earth.Altitude > FinalAltitude;
+
+    Propagate DefaultProp(GOLDSUFSC) {GOLDSUFSC.ElapsedDays = 1, GOLDSUFSC.Earth.Altitude = 200};
+
+    GMAT Day = GOLDSUFSC.A1ModJulian - InitialEpoch;
+
+    Report DailyReport Day GOLDSUFSC.Earth.Altitude;
+
+EndWhile;
