@@ -89,7 +89,7 @@ Create Propagator DefaultProp;
 DefaultProp.FM = DefaultProp_ForceModel;
 DefaultProp.Type = RungeKutta89;
 DefaultProp.InitialStepSize = 600;
-DefaultProp.Accuracy = 1e-8;
+DefaultProp.Accuracy = 1e-11;
 DefaultProp.MinStep = 0.001;
 DefaultProp.MaxStep = 2700;
 DefaultProp.MaxStepAttempts = 50;
