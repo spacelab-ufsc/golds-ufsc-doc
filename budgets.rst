@@ -275,14 +275,45 @@ histories diverge across the nine forecasts.
 Implications for the reentry requirement
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Seven of the nine forecasts reached 200 km within the observation window.
-Assessing the reentry requirement for those cases also requires the time
-spent descending below 200 km.
-C01 and C02 remained above that altitude at day 9125. For these two cases,
-atmospheric reentry is expected between 25 and 30 years after launch.
-Confirming this estimate would require extending the simulations beyond
-25 years and modelling the descent below 200 km. The forecasts have no
-assigned probabilities, so the case count gives no probability of reentry.
+For this assessment, the first descent to 200 km counts as effective reentry.
+Seven of the nine Group C forecasts met this criterion within 25 years. C01 and
+C02 remained above 200 km at day 9125. Their estimated reentry window of 25 to
+30 years extends beyond the simulated period. Since only C01 and C02 missed
+the deadline, the probability of meeting it in the nine-scenario model is
+:math:`1 - P(C01) - P(C02)`.
+
+The scenario weights were estimated from the 1957–2025 space weather record
+distributed with GMAT R2026a. Monthly means of adjusted solar radio flux
+(F10.7) and the geomagnetic index Ap were smoothed with a centered 13-month
+moving average. The March 2027 launch falls 87 months after the December 2019
+solar minimum. To match that phase, each historical sequence started 87 months
+after the minimum of one of cycles 19–24 and continued to the next minimum.
+Three subsequent cycles were selected from cycles 20–24, allowing repetition.
+All :math:`6 \times 5^3 = 750` combinations received equal weight, and each
+sequence was truncated to 300 months. Cycle boundaries follow the
+`SILSO solar cycle chronology <https://www.sidc.be/SILSO/cyclesmm>`_.
+
+Each sequence was assigned the reentry outcome of its closest Group C forecast
+over the same 300 months. The first matching rule minimized the mean squared
+F10.7 error. The second summed the mean squared errors for F10.7 and Ap after
+scaling each index by the standard deviation of its historical monthly means.
+Both estimates use the original nine GMAT propagation outcomes.
+
+.. csv-table:: Effect of the matching rule on estimated reentry within 25 years
+   :header: "Matching rule", "Assigned to C01", "Assigned to C02", "Combined weight", "Estimated reentry probability"
+   :align: center
+
+   F10.7, 20, 60, 10.7%, 89.3%
+   F10.7 and Ap, 8, 62, 9.3%, 90.7%
+
+For the reference orbit and spacecraft properties, both rules give an
+**estimated probability of about 90%** for reaching 200 km within 25 years.
+Changing the matching rule changes the inferred outcome for a net 10 of 750
+sequences, a difference of about 1.3 percentage points.
+The 750 sequences reuse a small set of observed cycles, and the calculation
+assumes that a sequence and its closest forecast meet or miss the deadline
+together. Quantifying uncertainty in the probability would require accounting
+for both the limited cycle record and errors in that assumption.
 
 Ground Station Access and Data Transfer
 ---------------------------------------
