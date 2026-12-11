@@ -44,17 +44,23 @@ The mission requirements are listed next:
 Mission Analysis
 ================
 
-The proposed 550 km Sun-synchronous orbit sets the starting point for assessing
-orbital lifetime and communications coverage. To inform the assessment of the
-25-year reentry requirement, the simulations estimate how long GOLDS-UFSC takes
-to descend to 200 km under different solar and geomagnetic conditions. A planned
-access analysis will use contact times at Florianópolis and Natal to estimate
-how much data the spacecraft can downlink during its first 60 days in orbit.
+From its proposed 550 km Sun-synchronous orbit, GOLDS-UFSC will gradually
+lose altitude through atmospheric drag. The simulations estimate how long
+the spacecraft takes to reach 200 km, the altitude used here as a proxy for
+reentry. They stop at that altitude, before physical reentry, and therefore
+do not assess fragmentation or the risk of casualties on the ground.
+
+The same reference orbit will also serve as the starting point for estimating
+how much data GOLDS-UFSC can downlink to Florianópolis and Natal during its
+first 60 days in orbit.
 
 Reference Orbit
 ---------------
 
-:numref:`tab:orbit-parameters` gives the mission inputs used in the General Mission Analysis Tool (GMAT) :cite:`gmat`.
+The simulations use the target orbit and planned launch date in
+:numref:`tab:orbit-parameters`. The nominal altitude of 550 km is 50 km above
+the recommended altitude. The lifetime analysis examines what this orbit
+means for the mission's 25-year reentry requirement.
 
 .. _tab:orbit-parameters:
 
@@ -75,17 +81,15 @@ Reference Orbit
    * - Planned launch date
      - 13 March 2027
 
-The nominal altitude is 50 km above the recommendation in the mission requirements. The lifetime analysis below assesses the separate requirement for atmospheric reentry within 25 years.
-
 Orbit Propagation
 -----------------
 
-A simulation script was developed for the General Mission Analysis Tool (GMAT)
-to propagate the spacecraft from an initial position and velocity and record its
-altitude over time. The launch is planned from China. The epoch and orbital
-phase in the table are assumptions for the analysis pending the launch
-provider's separation state. The target LTDN of 13:30 will be checked at
-southbound equator crossings.
+In the General Mission Analysis Tool (GMAT) R2026a :cite:`gmat`, the
+simulation starts with the spacecraft at apogee, 556.93 km above Earth.
+It next crosses the equator heading south at 13:35:37 UTC, at a longitude
+of 1.077° W. This corresponds to about 13:31 local mean solar time, roughly
+one minute from the target. The assumed separation state and epoch are
+preliminary until the launch provider confirms them.
 
 .. csv-table:: Initial orbit and spacecraft properties
    :header: "Parameter", "Adopted value"
@@ -105,121 +109,75 @@ southbound equator crossings.
    Solar radiation pressure area, 0.02 m²
    Reflectivity coefficient, 1.8
 
-GMAT evaluated Earth's gravitational acceleration with the EGM96 gravity field
-and atmospheric density with NRLMSISE-00. In the spherical drag model, the
-density, velocity relative to the atmosphere, drag coefficient and area-to-mass
-ratio determine how rapidly the spacecraft loses orbital energy. The
-Runge–Kutta integrator adjusts its internal step to meet the requested accuracy.
-A daily report can therefore summarize a trajectory computed with many shorter
-steps and still record a threshold crossing between two reporting dates.
+The 2U spacecraft has a reported mass of 2.15 kg, and its body faces measure
+0.0100 or 0.0227 m². Its effective drag area in flight depends on its attitude
+and the geometry of its appendages. The simulations use the smaller face as a
+fixed drag area and assume a dry mass of 2.20 kg. Together with the drag
+coefficient of 2.2, these values give a ballistic coefficient of 100 kg/m².
+Using the reported mass would reduce that value to 97.73 kg/m².
 
-.. csv-table:: Propagation settings for the preliminary daily run and the decay campaign
-   :header: "Parameter", "Preliminary daily run", "Decay campaign"
+.. csv-table:: GMAT decay campaign settings
+   :header: "Parameter", "Setting"
    :align: center
 
-   Earth gravity, EGM96 (4 × 4), EGM96 (4 × 4)
-   Atmospheric density and drag, NRLMSISE-00 and spherical drag, Same
-   Solar and lunar point-mass gravity, Omitted, No additional point masses specified
-   Solar radiation pressure, Off, On
-   Predicted space weather, Schatten nominal intensity and timing, Varies by group
-   Integrator, RungeKutta89, RungeKutta89
-   Initial integration step, 600 s, 600 s (300 s in A06)
-   Minimum / maximum step, 0.001 s / 2700 s, Same
-   Maximum step attempts, 50, 50
-   Stop on accuracy violation, Yes, Yes
-   Integrator accuracy, 1e-7, Varied in Group A (1e-9 in Groups B and C)
-   Output sampling, Daily and at termination, Daily and at termination
-   End of propagation, 200 km altitude, 200 km altitude or 25 simulated years (9125 days)
+   Earth gravity, EGM96 (degree and order 4)
+   Third-body gravity, Off
+   Atmospheric density and drag, NRLMSISE-00 and spherical drag
+   Solar radiation pressure, On
+   Integrator, Adaptive RungeKutta89
+   Initial integration step, 600 s (300 s in A06)
+   Minimum / maximum step, 0.001 s / 2700 s
+   Accuracy control, Stop on violation after at most 50 attempts
+   Integrator accuracy, Varied in Group A (1e-9 in Groups B and C)
+   Output sampling, Daily and at termination
 
-.. _fig:fsat2-gmat:
-
-.. admonition:: Figure pending GMAT simulation
-
-   Three-dimensional view of the reference orbit around Earth.
-
-.. _fig:fsat2-gmat-groundtrack:
-
-.. admonition:: Figure pending GMAT simulation
-
-   Ground track with the descending equator crossing marked and its local solar time indicated.
+GMAT recorded the altitude above Earth's reference ellipsoid once a day.
+Between outputs, it checked when the spacecraft first reached 200 km,
+locating the crossing with a tolerance of 1e-7 km.
 
 Orbital Lifetime
 ----------------
 
-All 30 campaign cases used the same initial orbit and spacecraft properties.
-The campaign first tested how sensitive the predicted decay time was to
-numerical accuracy, then examined how space weather affected atmospheric
-density, drag and the rate of altitude loss.
+All 30 simulations began with the same orbit and spacecraft properties.
+Group A used six runs to select an integrator tolerance. With that tolerance
+fixed, Group B used 15 runs to isolate the effects of sustained solar and
+geomagnetic activity. Group C then followed orbital decay under nine
+time-varying space weather forecasts.
 
-* **Group A (6 cases)** compared integrator tolerances under fixed solar and
-  geomagnetic conditions. The fastest setting that reproduced the reference
-  crossing time to within 0.1% was used throughout Groups B and C.
-* **Group B (15 cases)** paired five constant solar flux levels with three
-  geomagnetic activity levels. Comparing cases at a common flux or a common
-  geomagnetic index shows how decay responds to a sustained change in the
-  other input.
-* **Group C (9 cases)** used time-varying Schatten forecasts. Pairing three
-  solar cycle intensities with three cycle timings tested how both the strength
-  of solar activity and its timing relative to launch affect orbital decay.
-
-To limit processing time, each campaign simulation was configured to stop when
-the spacecraft first descended to 200 km altitude or when 25 years of simulated
-time (9125 days) had elapsed, whichever came first. The tables report the time
-to 200 km in whole days. An entry of **> 9125** indicates that the spacecraft
-was still above 200 km at the time limit.
-
-Preliminary decay results
-^^^^^^^^^^^^^^^^^^^^^^^^^
-
-The daily run started at an altitude of 556.93 km. The nominal 550 km describes
-the reference orbit, while the report gives the instantaneous altitude at the
-chosen orbital phase. At day 7850 the spacecraft was still at 221.87 km. GMAT
-recorded the 200 km crossing at **7850.60 days (21.49 years)**. The final
-fraction of a day matters when comparing integrator settings. The run used
-Schatten forecasts and the preliminary force model in the propagation table.
-Group A uses constant space weather for its convergence test.
-
-A separate, more densely sampled GMAT report also starts at 556.93 km and
-reaches 200 km after **3383.16 days (9.26 years)**. Python and NumPy read the
-elapsed time and altitude from the report, and Matplotlib plots each altitude
-against its timestamp. The report contains only these two quantities. Its
-force model and weather inputs cannot be established from the recorded
-columns, so the difference between the two crossing times cannot be
-attributed to any one parameter.
-
-.. figure:: curves/golds-ufsc-decay.*
-   :align: center
-   :alt: Preliminary altitude history ending at 200 km after about 3383 days.
-
-   Preliminary altitude history from the densely sampled report.
+The tables give the time from insertion to the first 200 km crossing, rounded
+to the nearest day. For Group B, the observation window was 9125 days. The
+Group C simulations continued until all nine trajectories reached 200 km.
 
 Group A — Numerical convergence
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Group A held the daily and averaged solar radio flux (F107 and F107A) at
 150 solar flux units (SFU) and the geomagnetic activity index (Kp) at 3.
-Relative differences use the reported crossing time for A01 as the reference.
+Relative differences use the fractional-day event times, with A01 as the reference.
 
 .. csv-table:: Effect of integrator accuracy on the time to 200 km
    :header: "Case", "Accuracy", "Time to 200 km (days)", "Difference from A01 (%)", "Computing time (s)"
    :align: center
 
    A01, 1e-11, 3428, 0.000, 965
-   A02, 1e-10, 3428, 0.000, 558
-   A03, 1e-9, 3431, 0.088, 382
-   A04, 1e-8, 3468, 1.167, 304
-   A05, 1e-7, 4001, 16.715, 322
-   A06, 1e-6, Did not converge, —, Interrupted
+   A02, 1e-10, 3428, 0.004, 557
+   A03, 1e-9, 3431, 0.080, 382
+   A04, 1e-8, 3468, 1.138, 304
+   A05, 1e-7, 4002, 16.719, 322
+   A06, 1e-6, Interrupted, —, Interrupted
 
-A03 was the fastest run within 0.1% of the reference. It reached 200 km
-three days later than A01 and took 382 s to compute, compared with 965 s
-for A01. Groups B and C used the A03 accuracy of 1e-9.
+A03 reached 200 km about three days later than A01, a difference of 0.080%.
+It took 382 s to run, compared with 965 s for A01, making it the fastest run
+within 0.1% of the reference. Groups B and C therefore used its tolerance of
+1e-9. The run with the loosest tolerance, A06, stopped at day 1413 before
+reaching 200 km.
 
 Group B — Constant space weather
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Group B varied F107 and F107A together and held Kp constant within each
-run. Each cell gives the case identifier and elapsed time to 200 km in days.
+Each Group B run held solar flux and geomagnetic activity constant. Reading
+across a row shows how the crossing time changed with Kp at a given flux.
+Reading down a column shows the effect of increasing F107 and F107A together.
 
 .. csv-table:: Time to 200 km under constant solar flux and geomagnetic activity
    :header: "F107 = F107A (SFU)", "Kp = 1", "Kp = 3", "Kp = 5"
@@ -233,8 +191,12 @@ run. Each cell gives the case identifier and elapsed time to 200 km in days.
 
 At Kp = 3, increasing the flux from 150 to 250 SFU shortened the time to
 200 km from 3431 to 1035 days. At 150 SFU, raising Kp from 1 to 5 shortened
-it from 4073 to 2858 days. B15 reached 200 km first, at 926 days. B01–B05
-all exceeded the observation window, leaving their relative lifetimes unresolved.
+it from 4073 to 2858 days. B15 reached 200 km first, at 926 days.
+
+For B01–B05, only lower bounds are available. The final records for B02 and
+B05 confirm that both spacecraft trajectories remained above 200 km at day
+9125. The bound is less certain for the other three cases. The B01 record
+ends at day 6380, and the final records for B03 and B04 are unavailable.
 
 .. figure:: curves/golds-decay-manual-params.*
    :align: center
@@ -246,23 +208,35 @@ all exceeded the observation window, leaving their relative lifetimes unresolved
 Group C — Schatten forecasts
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Group C used historical CSSI indices and time-varying Schatten forecasts.
-Each cell gives the case identifier and elapsed time to 200 km in days for
-one combination of forecast intensity and solar cycle timing.
+The CSSI space weather observations end in March 2025, before the assumed
+launch date. Group C therefore uses monthly Schatten forecasts, which span
+March 2026 to March 2056 and cover the nominal disposal deadline. For each
+solar flux level (low, nominal or high), the simulations consider an early,
+nominal or late solar cycle. The low and high levels correspond to the
+forecast's −2σ and +2σ flux values.
+
+The last column shows how much time remains until the spacecraft reaches
+200 km if operations end two years after insertion. All conversions use
+365.25 days per year.
 
 .. csv-table:: Time to 200 km under the nine Schatten forecasts
-   :header: "Solar cycle intensity", "Early cycle", "Nominal cycle", "Late cycle"
+   :header: "Case", "Intensity", "Cycle timing", "Days from insertion", "Years from insertion", "Years after operations"
    :align: center
 
-   −2σ, C01 (> 9125), C02 (> 9125), C03 (8786)
-   Nominal, C04 (6398), C05 (6621), C06 (6767)
-   +2σ, C07 (3706), C08 (3897), C09 (4020)
+   C01, Low, Early, 9514, 26.05, 24.05
+   C02, Low, Nominal, 9233, 25.30, 23.30
+   C03, Low, Late, 8786, 24.05, 22.05
+   C04, Nominal, Early, 6398, 17.52, 15.52
+   C05, Nominal, Nominal, 6621, 18.13, 16.13
+   C06, Nominal, Late, 6767, 18.53, 16.53
+   C07, High, Early, 3706, 10.15, 8.15
+   C08, High, Nominal, 3897, 10.67, 8.67
+   C09, High, Late, 4020, 11.01, 9.01
 
-The nominal forecast (C05) reached 200 km after **6621 days (18.13 years)**.
-The earliest crossing occurred in C07 at 3706 days (10.15 years). Under the
-low-intensity forecast, only the late-cycle case (C03) reached 200 km during
-the observation window. :numref:`fig:lifetime-analysis` shows how the altitude
-histories diverge across the nine forecasts.
+Under the nominal forecast (C05), the spacecraft reached 200 km after
+18.13 years. As :numref:`fig:lifetime-analysis` shows, both extremes occurred
+with an early solar cycle. High solar activity gave the shortest lifetime
+(C07, 10.15 years), and low activity gave the longest (C01, 26.05 years).
 
 .. _fig:lifetime-analysis:
 
@@ -275,50 +249,65 @@ histories diverge across the nine forecasts.
 Implications for the reentry requirement
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-For this assessment, the first descent to 200 km counts as effective reentry.
-Seven of the nine Group C forecasts met this criterion within 25 years. C01 and
-C02 remained above 200 km at day 9125. Their estimated reentry window of 25 to
-30 years extends beyond the simulated period. Since only C01 and C02 missed
-the deadline, the probability of meeting it in the nine-scenario model is
-:math:`1 - P(C01) - P(C02)`.
+Seven of the nine trajectories reached 200 km within 9125 days of insertion.
+Only C01 and C02 crossed later. For disposal planning, the 25-year period
+(9131.25 days) begins when operations end. A two-year mission therefore puts
+the disposal deadline 27 years (9861.75 days) after insertion. All nine
+trajectories reached 200 km by then. The nominal case C05 had 8.87 years
+to spare, and even the longest-lived case, C01, had a margin of 0.95 years.
 
-The scenario weights were estimated from the 1957–2025 space weather record
-distributed with GMAT R2026a. Monthly means of adjusted solar radio flux
-(F10.7) and the geomagnetic index Ap were smoothed with a centered 13-month
-moving average. The March 2027 launch falls 87 months after the December 2019
-solar minimum. To match that phase, each historical sequence started 87 months
-after the minimum of one of cycles 19–24 and continued to the next minimum.
-Three subsequent cycles were selected from cycles 20–24, allowing repetition.
-All :math:`6 \times 5^3 = 750` combinations received equal weight, and each
-sequence was truncated to 300 months. Cycle boundaries follow the
-`SILSO solar cycle chronology <https://www.sidc.be/SILSO/cyclesmm>`_.
+Atmospheric drag continues to lower the orbit even if the spacecraft loses
+contact with the ground. Ending operations early does, however, bring the
+disposal deadline forward. In C01, operations would need to last about
+1.05 years or longer for the remaining time to 200 km to fall within 25 years.
 
-Each sequence was assigned the reentry outcome of its closest Group C forecast
-over the same 300 months. The first matching rule minimized the mean squared
-F10.7 error. The second summed the mean squared errors for F10.7 and Ap after
-scaling each index by the standard deviation of its historical monthly means.
-Both estimates use the original nine GMAT propagation outcomes.
+To see how closely the nine forecasts resemble past conditions, the analysis
+uses the 1957–2025 space weather record distributed with GMAT R2026a. A
+centered 13-month moving average smooths the monthly means of adjusted solar
+radio flux (F10.7) and geomagnetic activity (Ap).
 
-.. csv-table:: Effect of the matching rule on estimated reentry within 25 years
-   :header: "Matching rule", "Assigned to C01", "Assigned to C02", "Combined weight", "Estimated reentry probability"
+The planned launch falls 87 months after the December 2019 solar minimum.
+Each historical sequence begins at the same point in one of cycles 19–24
+and follows that cycle to the next minimum. Three complete cycles drawn
+from cycles 20–24, with repetition allowed, extend the sequence. This gives
+:math:`6 \times 5^3 = 750` equally weighted sequences. Cycle boundaries follow
+the `SILSO solar cycle chronology <https://www.sidc.be/SILSO/cyclesmm>`_.
+
+For each sequence, the analysis compares the first 300 months with the same
+period in each forecast. One matching rule selects the forecast with the
+smallest mean squared difference in F10.7. The other also includes Ap,
+scaling the differences for each index by the standard deviation of its
+historical monthly means before summing the two mean squared differences.
+Each sequence then takes the crossing time of its closest forecast.
+
+.. csv-table:: Historical sequences assigned to forecasts reaching 200 km within each window
+   :header: "Matching rule", "Assigned to C01", "Assigned to C02", "Within 9125 days of insertion", "Within 25 years after operations"
    :align: center
 
-   F10.7, 20, 60, 10.7%, 89.3%
-   F10.7 and Ap, 8, 62, 9.3%, 90.7%
+   F10.7, 20, 60, 670/750 (89.3%), 750/750 (100%)
+   F10.7 and Ap, 8, 62, 680/750 (90.7%), 750/750 (100%)
 
-For the reference orbit and spacecraft properties, both rules give an
-**estimated probability of about 90%** for reaching 200 km within 25 years.
-Changing the matching rule changes the inferred outcome for a net 10 of 750
-sequences, a difference of about 1.3 percentage points.
-The 750 sequences reuse a small set of observed cycles, and the calculation
-assumes that a sequence and its closest forecast meet or miss the deadline
-together. Quantifying uncertainty in the probability would require accounting
-for both the limited cycle record and errors in that assumption.
+Depending on the matching rule, 89.3% or 90.7% of the historical sequences
+matched a forecast that reached 200 km within 9125 days of insertion. Every
+sequence matched a forecast that reached 200 km within the nominal
+post-mission deadline. The 750 sequences draw on a small set of historical
+cycles, and their crossing times come from just nine simulated trajectories.
+Testing how well those times represent individual sequences would require
+propagating the sequences independently. The historical matches and forecast
+intensities alone cannot establish a reentry probability or a confidence
+interval for orbital lifetime.
+
+The estimates also depend on the assumed orbit, a single atmospheric model
+and fixed values for mass and drag area. Once the launch provider confirms
+the separation state and epoch, the disposal assessment should be repeated
+with those inputs.
 
 Ground Station Access and Data Transfer
 ---------------------------------------
 
-The access analysis will cover the first 60 days after insertion. A pass starts when the spacecraft rises above 15° elevation and ends when it drops below 15° as seen from the station. The two stations are:
+During the first 60 days after insertion, a pass will count as a contact
+window for as long as the spacecraft is above 15° elevation at the station.
+The analysis will use the following station locations.
 
 * SpaceLab, Florianópolis (27° 36' 00.9" S, 48° 31' 03.2" W).
 * INPE/CRN, Natal (5° 50' 10.1" S, 35° 12' 27.5" W).
@@ -327,7 +316,12 @@ The access analysis will cover the first 60 days after insertion. A pass starts 
 
    Contact windows versus elapsed time, with one row per station.
 
-For each station, the analysis will report the pass count, minimum, mean and maximum pass durations, and total contact time. For a single spacecraft downlink, overlapping windows count once toward the combined contact time. Multiplying that time in seconds by the downlink bit rate gives the theoretical raw data volume in bits, before protocol overhead and operating losses.
+For each station, the analysis will give the number of passes, the shortest,
+average and longest pass durations, and the total contact time. When both
+stations can see the spacecraft, the shared interval counts once toward the
+time available for downlink. Multiplying the combined contact time in seconds
+by the downlink bit rate gives the theoretical data volume in bits, before
+protocol overhead and operating losses.
 
 .. _mass-budget:
 
